@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Panel Seller</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+/* ======= GLOBAL ======= */
+body {
+    margin: 0;
+    background: #0b0f19;
+    font-family: Arial, sans-serif;
+    color: white;
+}
+
+/* ===== LOGIN SCREEN ===== */
+#login-screen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    padding: 20px;
+    text-align: center;
+}
+
+.login-box {
+    background: rgba(255,255,255,0.08);
+    padding: 25px;
+    border-radius: 20px;
+    backdrop-filter: blur(15px);
+    width: 90%;
+    max-width: 360px;
+}
+
+.login-title {
+    font-size: 26px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.login-input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 12px;
+    border-radius: 10px;
+    border: none;
+    background: rgba(255,255,255,0.09);
+    color: white;
+}
+
+.login-btn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 18px;
+    border-radius: 10px;
+    border: none;
+    font-weight: bold;
+    background: linear-gradient(90deg, #7b2ff7, #f107a3);
+    color: white;
+    font-size: 16px;
+}
+
+.buy-btn {
+    margin-top: 12px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 10px;
+    display: block;
+    text-decoration: none;
+    color: white;
+    font-weight: bold;
+    backdrop-filter: blur(12px);
+}
+
+/* ===== DASHBOARD ===== */
+#dashboard {
+    display: none;
+    padding: 20px;
+}
+
+.container {
+    background: rgba(255,255,255,0.06);
+    padding: 20px;
+    border-radius: 15px;
+}
+
+select, button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    background: #1a2130;
+    margin-top: 10px;
+    color: white;
+}
+
+.generate {
+    background: linear-gradient(90deg, #7b2ff7, #f107a3);
+    font-weight: bold;
+}
+
+.wallet {
+    background: rgba(255,255,255,0.08);
+    padding: 12px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+/* ===== KEYS ===== */
+.key-box {
+    background: rgba(255,255,255,0.07);
+    padding: 12px;
+    border-radius: 10px;
+    margin-top: 12px;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.copy-button { background:#3039ff; border-radius:8px; padding:10px; flex:1; }
+.reset-button { background:#ae00ff; border-radius:8px; padding:10px; flex:1; }
+.delete-button { background:#ff3b30; border-radius:8px; padding:10px; flex:1; }
+
+.title-section{
+    font-size: 20px;
+    margin-top: 25px;
+}
+</style>
+</head>
+<body>
+
+<!-- ========== LOGIN SCREEN ========== -->
+<div id="login-screen">
+    <div class="login-box">
+        <div class="login-title">Panel Seller</div>
+
+        <input id="user" class="login-input" placeholder="Username">
+        <input id="pass" class="login-input" type="password" placeholder="Password">
+
+        <button class="login-btn" onclick="login()">Login</button>
+
+        <a class="buy-btn" href="https://t.me/versartil" target="_blank">Buy Panel</a>
+    </div>
+</div>
+
+<!-- ========== DASHBOARD ========== -->
+<div id="dashboard">
+
+    <div class="wallet">Wallet Balance: $<span id="wallet">3000</span></div>
+
+    <div class="container">
+
+        <h2>Generate Key</h2>
+
+        <select id="game">
+            <option value="FF">FREEFIRE</option>
+            <option value="CODM">CODM</option>
+            <option value="PUBG">PUBGM</option>
+            <option value="AB">ARENA BREAKOUT</option>
+            <option value="BS">BLOODSTRIKE</option>
+            <option value="DF">DELTA FORCE</option>
+        </select>
+
+        <select id="platform">
+            <option>iOS</option>
+            <option>AN</option>
+        </select>
+
+        <select id="duration">
+            <option value="3">3 days</option>
+            <option value="7">7 days</option>
+            <option value="30">30 days</option>
+        </select>
+
+        <button class="generate" onclick="generateKey()">GENERATE</button>
+
+
+<div class="title-section">ANDROID KEYS</div>
+<div id="androidList"></div>
+
+<div class="title-section">IOS KEYS</div>
+<div id="iosList"></div>
+    </div>
+</div>
+
+<script>
+/* ====== LOGIN ====== */
+function login() {
+    let u = document.getElementById("user").value;
+    let p = document.getElementById("pass").value;
+
+    if (u === "versartil9803" && p === "matias9803") {
+        document.getElementById("login-screen").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+    } else {
+        alert("Wrong username or password");
+    }
+}
+
+/* ====== WALLET ====== */
+let wallet = 3000;
+document.getElementById("wallet").textContent = wallet;
+
+let cost = { 3:1, 7:3, 30:8 };
+
+/* ====== STORAGE ====== */
+function load() {
+    return JSON.parse(localStorage.getItem("keydata") || "[]");
+}
+function save(d) {
+    localStorage.setItem("keydata", JSON.stringify(d));
+}
+
+/* ====== UPDATE UI ====== */
+function updateUI() {
+    let list = load();
+
+    let ios = document.getElementById("iosList");
+    let an = document.getElementById("androidList");
+
+    ios.innerHTML = "";
+    an.innerHTML = "";
+
+    list.forEach((item, index) => {
+
+        let html = `
+        <div class="key-box">
+            <b>${item.key}</b><br>
+            ${item.game} • ${item.duration} days <br>
+            <small>${item.date}</small>
+
+            <div class="actions">
+                <button class="copy-button" onclick="copyKey('${item.key}')">Copy</button>
+                <button class="reset-button" onclick="resetKey(${index})">Reset</button>
+                <button class="delete-button" onclick="deleteKey(${index})">Delete</button>
+            </div>
+        </div>`;
+
+        if (item.platform === "iOS") ios.innerHTML += html;
+        else an.innerHTML += html;
+    });
+}
+
+/* ====== GENERATE KEY ====== */
+function generateKey() {
+
+    let game = document.getElementById("game").value;
+    let platform = document.getElementById("platform").value;
+    let duration = parseInt(document.getElementById("duration").value);
+
+    let price = cost[duration];
+
+    if (wallet < price) {
+        alert("Not enough balance!");
+        return;
+    }
+
+    wallet -= price;
+    document.getElementById("wallet").textContent = wallet;
+
+    let random = Math.random().toString(36).substring(2,10).toUpperCase();
+
+    let key = `${game}-${platform}-${random}`;
+    let date = new Date().toLocaleString();
+
+    let data = load();
+    data.push({ key, platform, game, duration, date });
+    save(data);
+
+    updateUI();
+}
+
+/* ====== COPY ====== */
+function copyKey(k) {
+    navigator.clipboard.writeText(k);
+    alert("Copied!");
+}
+
+/* ====== RESET ====== */
+function resetKey(index) {
+    let d = load();
+    d[index].date = new Date().toLocaleString();
+    save(d);
+    updateUI();
+    alert("Key reset!");
+}
+
+/* ====== DELETE ====== */
+function deleteKey(index) {
+    let d = load();
+    d.splice(index,1);
+    save(d);
+    updateUI();
+    alert("Key deleted!");
+}
+
+updateUI();
+</script>
+
+</body>
+</html>
